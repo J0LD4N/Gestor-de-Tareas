@@ -4,6 +4,9 @@ import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.util.Arrays;
+import java.util.Iterator;
+import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Day;
 import org.junit.Test;
 
@@ -20,7 +23,7 @@ public final class ApplicationTest {
 
     @Test
     public void showWithoutProjectsPrintsNothing() {
-        assertThat(session("show"), is(PROMPT + PROMPT));
+        assertThat(session("view by project"), is(PROMPT + PROMPT));
     }
 
     @Test
@@ -31,7 +34,7 @@ public final class ApplicationTest {
                 "add task secrets Destroy all humans.",
                 "add project training",
                 "add task training Four Elements of Simple Design",
-                "show");
+                "view by project");
         assertThat(output, is(
                 PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT
                         + lines(
@@ -47,7 +50,7 @@ public final class ApplicationTest {
 
     @Test
     public void showPrintsEmptyProjects() {
-        assertThat(session("add project secrets", "show"),
+        assertThat(session("add project secrets", "view by project"),
                 is(PROMPT + PROMPT + lines("secrets", "") + PROMPT));
     }
 
@@ -58,9 +61,9 @@ public final class ApplicationTest {
                 "add task secrets Eat more donuts.",
                 "add task secrets Destroy all humans.",
                 "check 1",
-                "show",
+                "view by project",
                 "uncheck 1",
-                "show");
+                "view by project");
         assertThat(output, is(
                 PROMPT + PROMPT + PROMPT + PROMPT
                         + PROMPT + lines(
@@ -104,7 +107,9 @@ public final class ApplicationTest {
     public void helpListsTheCommands() {
         assertThat(session("help"), is(PROMPT + lines(
                 "Commands:",
-                "  show",
+                "  view by project",
+                "  view by date",
+                "  view by deadline",
                 "  add project <project name>",
                 "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
@@ -122,7 +127,7 @@ public final class ApplicationTest {
                 "add task secrets Eat more donuts.",
                 "add task secrets Destroy all humans.",
                 "deadline 1 2026-12-25",
-                "show");
+                "view by project");
         assertThat(output, is(
                 PROMPT + PROMPT + PROMPT + PROMPT + PROMPT
                         + lines(
@@ -140,7 +145,7 @@ public final class ApplicationTest {
                 "add task secrets Eat more donuts.",
                 "deadline 1 2026-12-25",
                 "deadline 1 2027-01-05",
-                "show");
+                "view by project");
         assertThat(output, is(
                 PROMPT + PROMPT + PROMPT + PROMPT + PROMPT
                         + lines("secrets", "    [ ] 1: Eat more donuts. (deadline: 2027-01-05)", "")
@@ -179,7 +184,7 @@ public final class ApplicationTest {
                 "add task secrets Destroy all humans.",
                 "check donuts",
                 "deadline donuts 2026-12-24",
-                "show");
+                "view by project");
         assertThat(output, is(
                 prompts(6)
                         + lines(
@@ -196,7 +201,7 @@ public final class ApplicationTest {
                 "add project secrets",
                 "add task secrets --id 1 Custom one",
                 "add task secrets Automatic",
-                "show");
+                "view by project");
         assertThat(output, is(
                 prompts(4)
                         + lines("secrets", "    [ ] 1: Custom one", "    [ ] 2: Automatic", "")
@@ -235,7 +240,7 @@ public final class ApplicationTest {
                 "add task secrets Eat more donuts.",
                 "add task secrets Destroy all humans.",
                 "delete 1",
-                "show",
+                "view by project",
                 "check 1");
         assertThat(output, is(
                 prompts(4)
@@ -257,9 +262,82 @@ public final class ApplicationTest {
                 "add task secrets --id donuts First",
                 "delete donuts",
                 "add task secrets --id donuts Second",
-                "show");
+                "view by project");
         assertThat(output, is(
                 prompts(5) + lines("secrets", "    [ ] donuts: Second", "") + PROMPT));
+    }
+
+    @Test
+    public void viewByDateGroupsTasksByCreationDay() {
+        String output = sessionWithCreationDays(new String[]{"2026-12-02", "2026-12-01", "2026-12-02"},
+                "add project secrets",
+                "add task secrets Second day A",
+                "add task secrets First day",
+                "add task secrets Second day B",
+                "view by date");
+        assertThat(output, is(
+                prompts(5)
+                        + lines(
+                        "2026-12-01",
+                        "    [ ] 2: First day",
+                        "",
+                        "2026-12-02",
+                        "    [ ] 1: Second day A",
+                        "    [ ] 3: Second day B",
+                        "")
+                        + PROMPT));
+    }
+
+    @Test
+    public void viewByDeadlineOrdersByDeadlineAndPutsUndatedLast() {
+        String output = session(
+                "add project secrets",
+                "add project training",
+                "add task secrets Later",
+                "add task training Sooner",
+                "add task secrets No date",
+                "add task training Same day as sooner",
+                "deadline 1 2026-12-25",
+                "deadline 2 2026-12-10",
+                "deadline 4 2026-12-10",
+                "view by deadline");
+        assertThat(output, is(
+                prompts(10)
+                        + lines(
+                        "2026-12-10",
+                        "    [ ] 2: Sooner (deadline: 2026-12-10)",
+                        "    [ ] 4: Same day as sooner (deadline: 2026-12-10)",
+                        "",
+                        "2026-12-25",
+                        "    [ ] 1: Later (deadline: 2026-12-25)",
+                        "",
+                        "No deadline",
+                        "    [ ] 3: No date",
+                        "")
+                        + PROMPT));
+    }
+
+    @Test
+    public void viewByProjectKeepsTheOriginalBehaviour() {
+        assertThat(session("add project secrets", "add task secrets Eat", "view by project"),
+                is(PROMPT + PROMPT + PROMPT + lines("secrets", "    [ ] 1: Eat", "") + PROMPT));
+    }
+
+    @Test
+    public void oldShowCommandIsReplacedByViewByProject() {
+        assertThat(session("show"),
+                is(PROMPT + lines("I don't know what the command \"show\" is.") + PROMPT));
+    }
+
+    @Test
+    public void unknownViewReportsError() {
+        assertThat(session("view by colour"),
+                is(PROMPT + lines("I don't know what the command \"view\" is.") + PROMPT));
+    }
+
+    private static String sessionWithCreationDays(String[] days, String... commands) {
+        Iterator<String> remaining = Arrays.asList(days).iterator();
+        return session(() -> new Day(remaining.next()), commands);
     }
 
     private static final String TODAY = "2026-12-04";
@@ -306,6 +384,10 @@ public final class ApplicationTest {
     }
 
     private static String session(String... commands) {
+        return session(() -> new Day(TODAY), commands);
+    }
+
+    private static String session(Calendar calendar, String... commands) {
         StringBuilder input = new StringBuilder();
         for (String command : commands) {
             input.append(command).append(lineSeparator());
@@ -314,7 +396,7 @@ public final class ApplicationTest {
 
         StringWriter output = new StringWriter();
         PrintWriter out = new PrintWriter(output);
-        new TaskList(new BufferedReader(new StringReader(input.toString())), out, () -> new Day(TODAY)).run();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), out, calendar).run();
         out.flush();
         return output.toString();
     }
