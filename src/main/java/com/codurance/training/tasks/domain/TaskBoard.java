@@ -7,7 +7,12 @@ import java.util.function.Consumer;
 public final class TaskBoard {
     private final Set<ProjectName> projects = new LinkedHashSet<>();
     private final Tasks tasks = new Tasks();
+    private final Calendar calendar;
     private long lastId = 0;
+
+    public TaskBoard(Calendar calendar) {
+        this.calendar = calendar;
+    }
 
     public void addProject(ProjectName name) {
         projects.add(name);
@@ -22,7 +27,7 @@ public final class TaskBoard {
         if (tasks.contains(id)) {
             throw new TaskIdAlreadyInUse(id);
         }
-        tasks.add(new Task(id, project, description));
+        tasks.add(new Task(id, project, description, calendar.today()));
     }
 
     public void check(TaskId id) {

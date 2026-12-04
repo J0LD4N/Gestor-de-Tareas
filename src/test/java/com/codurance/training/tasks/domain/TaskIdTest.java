@@ -28,7 +28,7 @@ public final class TaskIdTest {
 
     @Test(expected = TaskIdAlreadyInUse.class)
     public void boardRejectsDuplicatedIds() {
-        TaskBoard board = new TaskBoard();
+        TaskBoard board = new TaskBoard(() -> new Day("2026-12-04"));
         board.addProject(new ProjectName("p"));
         board.addTask(new ProjectName("p"), new TaskId("x"), new Description("one"));
         board.addTask(new ProjectName("p"), new TaskId("x"), new Description("two"));

@@ -6,7 +6,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 public final class DeleteTest {
-    private final TaskBoard board = new TaskBoard();
+    private final TaskBoard board = new TaskBoard(() -> new Day("2026-12-04"));
 
     @Test
     public void deletedTasksDisappearFromViews() {

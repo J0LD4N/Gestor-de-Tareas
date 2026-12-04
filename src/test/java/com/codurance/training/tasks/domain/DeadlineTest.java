@@ -8,7 +8,7 @@ import static org.hamcrest.Matchers.is;
 public final class DeadlineTest {
     @Test
     public void taskWithDeadlineIsShownWithIt() {
-        TaskBoard board = new TaskBoard();
+        TaskBoard board = new TaskBoard(() -> new Day("2026-12-04"));
         board.addProject(new ProjectName("p"));
         board.addTask(new ProjectName("p"), new Description("d"));
         board.assignDeadline(new TaskId("1"), new Deadline(new Day("2026-12-25")));

@@ -7,7 +7,7 @@ import static org.hamcrest.Matchers.is;
 
 public final class DueTodayTest {
     private final Calendar calendar = () -> new Day("2026-12-04");
-    private final TaskBoard board = new TaskBoard();
+    private final TaskBoard board = new TaskBoard(() -> new Day("2026-12-04"));
 
     @Test
     public void onlyPendingTasksDueTodayAreIncluded() {

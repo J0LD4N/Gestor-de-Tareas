@@ -4,13 +4,15 @@ public final class Task {
     private final TaskId id;
     private final ProjectName project;
     private final Description description;
+    private final Day createdOn;
     private Status status = Status.PENDING;
     private Deadline deadline = Deadline.none();
 
-    Task(TaskId id, ProjectName project, Description description) {
+    Task(TaskId id, ProjectName project, Description description, Day createdOn) {
         this.id = id;
         this.project = project;
         this.description = description;
+        this.createdOn = createdOn;
     }
 
     public void check() {

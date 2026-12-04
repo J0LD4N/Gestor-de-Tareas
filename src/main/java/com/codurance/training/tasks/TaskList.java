@@ -32,7 +32,7 @@ public final class TaskList {
     public TaskList(BufferedReader in, PrintWriter out, Calendar calendar) {
         this.in = in;
         this.out = out;
-        this.interpreter = new CommandInterpreter(new TaskBoard(), out, calendar);
+        this.interpreter = new CommandInterpreter(new TaskBoard(calendar), out, calendar);
     }
 
     public void run() {
