@@ -6,6 +6,7 @@ import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.DomainError;
+import com.codurance.training.tasks.domain.DueToday;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.TaskBoard;
 import com.codurance.training.tasks.domain.TaskId;
@@ -33,6 +34,9 @@ public final class CommandInterpreter {
             switch (command) {
                 case "show":
                     board.view(new ByProject()).writeTo(presenter);
+                    break;
+                case "today":
+                    board.view(new DueToday(calendar)).writeTo(presenter);
                     break;
                 case "add":
                     add(arguments, command);
@@ -88,6 +92,7 @@ public final class CommandInterpreter {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  today");
         out.println("  deadline <task ID> <date: yyyy-MM-dd>");
         out.println();
     }

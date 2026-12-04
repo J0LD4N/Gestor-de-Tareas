@@ -33,6 +33,14 @@ public final class Task {
         return id.equals(other);
     }
 
+    boolean isPending() {
+        return status == Status.PENDING;
+    }
+
+    boolean isDueOn(Day day) {
+        return deadline.isDueOn(day);
+    }
+
     boolean belongsTo(ProjectName other) {
         return project.equals(other);
     }
