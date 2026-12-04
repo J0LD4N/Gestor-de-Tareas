@@ -1,7 +1,9 @@
 package com.codurance.training.tasks;
 
+import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.TaskBoard;
 import com.codurance.training.tasks.infrastructure.CommandInterpreter;
+import com.codurance.training.tasks.infrastructure.SystemCalendar;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -24,9 +26,13 @@ public final class TaskList {
     }
 
     public TaskList(BufferedReader in, PrintWriter out) {
+        this(in, out, new SystemCalendar());
+    }
+
+    public TaskList(BufferedReader in, PrintWriter out, Calendar calendar) {
         this.in = in;
         this.out = out;
-        this.interpreter = new CommandInterpreter(new TaskBoard(), out);
+        this.interpreter = new CommandInterpreter(new TaskBoard(), out, calendar);
     }
 
     public void run() {

@@ -1,6 +1,7 @@
 package com.codurance.training.tasks.infrastructure;
 
 import com.codurance.training.tasks.domain.ByProject;
+import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
@@ -14,10 +15,12 @@ import java.io.PrintWriter;
 public final class CommandInterpreter {
     private final TaskBoard board;
     private final PrintWriter out;
+    private final Calendar calendar;
     private final ConsolePresenter presenter;
 
-    public CommandInterpreter(TaskBoard board, PrintWriter out) {
+    public CommandInterpreter(TaskBoard board, PrintWriter out, Calendar calendar) {
         this.board = board;
+        this.calendar = calendar;
         this.out = out;
         this.presenter = new ConsolePresenter(out);
     }
