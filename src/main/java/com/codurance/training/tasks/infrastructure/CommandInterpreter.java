@@ -14,6 +14,8 @@ import java.io.PrintWriter;
 
 /** Traduce lineas de texto a operaciones del dominio y presenta el resultado. */
 public final class CommandInterpreter {
+    private static final String ID_OPTION = "--id";
+
     private final TaskBoard board;
     private final PrintWriter out;
     private final Calendar calendar;
@@ -72,7 +74,16 @@ public final class CommandInterpreter {
                 error(command);
                 return;
             }
-            board.addTask(new ProjectName(projectTask[0]), new Description(projectTask[1]));
+            addTask(new ProjectName(projectTask[0]), projectTask[1]);
+        }
+    }
+
+    private void addTask(ProjectName project, String idAndDescription) {
+        String[] customId = idAndDescription.split(" ", 3);
+        if (customId[0].equals(ID_OPTION) && customId.length == 3) {
+            board.addTask(project, new TaskId(customId[1]), new Description(customId[2]));
+        } else {
+            board.addTask(project, new Description(idAndDescription));
         }
     }
 
@@ -89,7 +100,7 @@ public final class CommandInterpreter {
         out.println("Commands:");
         out.println("  show");
         out.println("  add project <project name>");
-        out.println("  add task <project name> <task description>");
+        out.println("  add task <project name> [--id <task ID>] <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  today");

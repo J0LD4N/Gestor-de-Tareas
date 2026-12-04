@@ -19,6 +19,9 @@ public final class TaskBoard {
 
     public void addTask(ProjectName project, TaskId id, Description description) {
         requireProject(project);
+        if (tasks.contains(id)) {
+            throw new TaskIdAlreadyInUse(id);
+        }
         tasks.add(new Task(id, project, description));
     }
 
