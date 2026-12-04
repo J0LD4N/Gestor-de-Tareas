@@ -108,7 +108,64 @@ public final class ApplicationTest {
                 "  add task <project name> <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
+                "  deadline <task ID> <date: yyyy-MM-dd>",
                 "") + PROMPT));
+    }
+
+    @Test
+    public void deadlineIsShownNextToTheTask() {
+        String output = session(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "deadline 1 2026-12-25",
+                "show");
+        assertThat(output, is(
+                PROMPT + PROMPT + PROMPT + PROMPT + PROMPT
+                        + lines(
+                        "secrets",
+                        "    [ ] 1: Eat more donuts. (deadline: 2026-12-25)",
+                        "    [ ] 2: Destroy all humans.",
+                        "")
+                        + PROMPT));
+    }
+
+    @Test
+    public void deadlineCanBeChanged() {
+        String output = session(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "deadline 1 2026-12-25",
+                "deadline 1 2027-01-05",
+                "show");
+        assertThat(output, is(
+                PROMPT + PROMPT + PROMPT + PROMPT + PROMPT
+                        + lines("secrets", "    [ ] 1: Eat more donuts. (deadline: 2027-01-05)", "")
+                        + PROMPT));
+    }
+
+    @Test
+    public void deadlineOfUnknownTaskReportsError() {
+        assertThat(session("deadline 9 2026-12-25"),
+                is(PROMPT + lines("Could not find a task with an ID of 9.") + PROMPT));
+    }
+
+    @Test
+    public void deadlineWithInvalidDateReportsError() {
+        String output = session("add project secrets", "add task secrets Eat more donuts.",
+                "deadline 1 tomorrow", "deadline 1 2026-02-30");
+        assertThat(output, is(
+                PROMPT + PROMPT + PROMPT
+                        + lines("Invalid date \"tomorrow\": use the format yyyy-MM-dd.")
+                        + PROMPT
+                        + lines("Invalid date \"2026-02-30\": use the format yyyy-MM-dd.")
+                        + PROMPT));
+    }
+
+    @Test
+    public void deadlineWithoutArgumentsIsAnError() {
+        assertThat(session("deadline 1"),
+                is(PROMPT + lines("I don't know what the command \"deadline\" is.") + PROMPT));
     }
 
     private static String session(String... commands) {
