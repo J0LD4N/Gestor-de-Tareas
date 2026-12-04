@@ -1,5 +1,7 @@
 package com.codurance.training.tasks.infrastructure;
 
+import com.codurance.training.tasks.domain.ByDate;
+import com.codurance.training.tasks.domain.ByDeadline;
 import com.codurance.training.tasks.domain.ByProject;
 import com.codurance.training.tasks.domain.Calendar;
 import com.codurance.training.tasks.domain.Day;
@@ -34,8 +36,8 @@ public final class CommandInterpreter {
         String arguments = commandRest.length > 1 ? commandRest[1] : "";
         try {
             switch (command) {
-                case "show":
-                    board.view(new ByProject()).writeTo(presenter);
+                case "view":
+                    view(arguments, command);
                     break;
                 case "today":
                     board.view(new DueToday(calendar)).writeTo(presenter);
@@ -99,9 +101,28 @@ public final class CommandInterpreter {
         board.assignDeadline(new TaskId(idDate[0]), new Deadline(new Day(idDate[1])));
     }
 
+    private void view(String arguments, String command) {
+        switch (arguments) {
+            case "by project":
+                board.view(new ByProject()).writeTo(presenter);
+                break;
+            case "by date":
+                board.view(new ByDate()).writeTo(presenter);
+                break;
+            case "by deadline":
+                board.view(new ByDeadline()).writeTo(presenter);
+                break;
+            default:
+                error(command);
+                break;
+        }
+    }
+
     private void help() {
         out.println("Commands:");
-        out.println("  show");
+        out.println("  view by project");
+        out.println("  view by date");
+        out.println("  view by deadline");
         out.println("  add project <project name>");
         out.println("  add task <project name> [--id <task ID>] <task description>");
         out.println("  check <task ID>");

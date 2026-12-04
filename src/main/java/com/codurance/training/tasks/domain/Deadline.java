@@ -20,6 +20,10 @@ public final class Deadline implements Comparable<Deadline> {
         return NONE;
     }
 
+    GroupTitle asTitle() {
+        return new GroupTitle(day == null ? "No deadline" : day.toString());
+    }
+
     boolean isDueOn(Day other) {
         return day != null && day.equals(other);
     }

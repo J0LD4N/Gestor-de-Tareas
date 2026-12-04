@@ -2,6 +2,9 @@ package com.codurance.training.tasks.domain;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /** Coleccion de primera clase: oculta la lista estandar. */
@@ -20,6 +23,17 @@ public final class Tasks {
             }
         }
         return result;
+    }
+
+    /** Agrupa por una clave ordenable; los grupos salen ordenados por clave, y las tareas en orden de creacion. */
+    <K extends Comparable<K>> TaskGroups groupedBy(Function<Task, K> key, Function<K, GroupTitle> title) {
+        Map<K, Tasks> byKey = new TreeMap<>();
+        for (Task task : items) {
+            byKey.computeIfAbsent(key.apply(task), k -> new Tasks()).add(task);
+        }
+        TaskGroups groups = new TaskGroups();
+        byKey.forEach((k, tasks) -> groups.add(title.apply(k), tasks));
+        return groups;
     }
 
     void remove(Task task) {

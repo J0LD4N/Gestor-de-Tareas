@@ -35,6 +35,14 @@ public final class Task {
         return id.equals(other);
     }
 
+    Day createdOn() {
+        return createdOn;
+    }
+
+    Deadline deadline() {
+        return deadline;
+    }
+
     boolean isPending() {
         return status == Status.PENDING;
     }
