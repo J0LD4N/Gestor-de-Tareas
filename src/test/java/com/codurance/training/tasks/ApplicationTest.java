@@ -1,18 +1,135 @@
 package com.codurance.training.tasks;
 
 import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.io.PrintWriter;
-import org.junit.After;
-import org.junit.Before;
+import java.io.StringReader;
+import java.io.StringWriter;
 import org.junit.Test;
 
 import static java.lang.System.lineSeparator;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
+/**
+ * Pruebas de sistema: entrada/salida por consola.
+ * Cada comando produce un prompt "> " seguido de su salida; la sesion termina con "quit".
+ */
 public final class ApplicationTest {
+    private static final String PROMPT = "> ";
+
+    @Test
+    public void showWithoutProjectsPrintsNothing() {
+        assertThat(session("show"), is(PROMPT + PROMPT));
+    }
+
+    @Test
+    public void showListsTasksGroupedByProject() {
+        String output = session(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add project training",
+                "add task training Four Elements of Simple Design",
+                "show");
+        assertThat(output, is(
+                PROMPT + PROMPT + PROMPT + PROMPT + PROMPT + PROMPT
+                        + lines(
+                        "secrets",
+                        "    [ ] 1: Eat more donuts.",
+                        "    [ ] 2: Destroy all humans.",
+                        "",
+                        "training",
+                        "    [ ] 3: Four Elements of Simple Design",
+                        "")
+                        + PROMPT));
+    }
+
+    @Test
+    public void showPrintsEmptyProjects() {
+        assertThat(session("add project secrets", "show"),
+                is(PROMPT + PROMPT + lines("secrets", "") + PROMPT));
+    }
+
+    @Test
+    public void checkAndUncheckToggleTheTask() {
+        String output = session(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "check 1",
+                "show",
+                "uncheck 1",
+                "show");
+        assertThat(output, is(
+                PROMPT + PROMPT + PROMPT + PROMPT
+                        + PROMPT + lines(
+                        "secrets",
+                        "    [x] 1: Eat more donuts.",
+                        "    [ ] 2: Destroy all humans.",
+                        "")
+                        + PROMPT + PROMPT + lines(
+                        "secrets",
+                        "    [ ] 1: Eat more donuts.",
+                        "    [ ] 2: Destroy all humans.",
+                        "")
+                        + PROMPT));
+    }
+
+    @Test
+    public void addTaskToUnknownProjectReportsError() {
+        assertThat(session("add task nowhere Something"),
+                is(PROMPT + lines("Could not find a project with the name \"nowhere\".") + PROMPT));
+    }
+
+    @Test
+    public void checkUnknownTaskReportsError() {
+        assertThat(session("check 42"),
+                is(PROMPT + lines("Could not find a task with an ID of 42.") + PROMPT));
+    }
+
+    @Test
+    public void uncheckUnknownTaskReportsError() {
+        assertThat(session("uncheck 42"),
+                is(PROMPT + lines("Could not find a task with an ID of 42.") + PROMPT));
+    }
+
+    @Test
+    public void unknownCommandReportsError() {
+        assertThat(session("dance"),
+                is(PROMPT + lines("I don't know what the command \"dance\" is.") + PROMPT));
+    }
+
+    @Test
+    public void helpListsTheCommands() {
+        assertThat(session("help"), is(PROMPT + lines(
+                "Commands:",
+                "  show",
+                "  add project <project name>",
+                "  add task <project name> <task description>",
+                "  check <task ID>",
+                "  uncheck <task ID>",
+                "") + PROMPT));
+    }
+
+    private static String session(String... commands) {
+        StringBuilder input = new StringBuilder();
+        for (String command : commands) {
+            input.append(command).append(lineSeparator());
+        }
+        input.append("quit").append(lineSeparator());
+
+        StringWriter output = new StringWriter();
+        PrintWriter out = new PrintWriter(output);
+        new TaskList(new BufferedReader(new StringReader(input.toString())), out).run();
+        out.flush();
+        return output.toString();
+    }
+
+    private static String lines(String... lines) {
+        StringBuilder result = new StringBuilder();
+        for (String line : lines) {
+            result.append(line).append(lineSeparator());
+        }
+        return result.toString();
+    }
 }
