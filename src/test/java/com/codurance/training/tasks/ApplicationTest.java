@@ -106,7 +106,7 @@ public final class ApplicationTest {
                 "Commands:",
                 "  show",
                 "  add project <project name>",
-                "  add task <project name> <task description>",
+                "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
                 "  today",
@@ -168,6 +168,63 @@ public final class ApplicationTest {
     public void deadlineWithoutArgumentsIsAnError() {
         assertThat(session("deadline 1"),
                 is(PROMPT + lines("I don't know what the command \"deadline\" is.") + PROMPT));
+    }
+
+    @Test
+    public void tasksCanHaveCustomAlphanumericIds() {
+        String output = session(
+                "add project secrets",
+                "add task secrets --id donuts Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "check donuts",
+                "deadline donuts 2026-12-24",
+                "show");
+        assertThat(output, is(
+                prompts(6)
+                        + lines(
+                        "secrets",
+                        "    [x] donuts: Eat more donuts. (deadline: 2026-12-24)",
+                        "    [ ] 1: Destroy all humans.",
+                        "")
+                        + PROMPT));
+    }
+
+    @Test
+    public void automaticIdsSkipIdsAlreadyChosenByTheUser() {
+        String output = session(
+                "add project secrets",
+                "add task secrets --id 1 Custom one",
+                "add task secrets Automatic",
+                "show");
+        assertThat(output, is(
+                prompts(4)
+                        + lines("secrets", "    [ ] 1: Custom one", "    [ ] 2: Automatic", "")
+                        + PROMPT));
+    }
+
+    @Test
+    public void customIdsMustBeUnique() {
+        String output = session(
+                "add project secrets",
+                "add task secrets --id donuts First",
+                "add task secrets --id donuts Second");
+        assertThat(output, is(
+                PROMPT + PROMPT + PROMPT + lines("The task ID \"donuts\" is already in use.") + PROMPT));
+    }
+
+    @Test
+    public void customIdsRejectSpacesAndSpecialCharacters() {
+        String output = session(
+                "add project secrets",
+                "add task secrets --id do-nuts Eat",
+                "add task secrets --id do_nuts Eat",
+                "check no way");
+        assertThat(output, is(
+                PROMPT
+                        + PROMPT + lines("Invalid task ID \"do-nuts\": use only letters and digits.")
+                        + PROMPT + lines("Invalid task ID \"do_nuts\": use only letters and digits.")
+                        + PROMPT + lines("Invalid task ID \"no way\": use only letters and digits.")
+                        + PROMPT));
     }
 
     private static final String TODAY = "2026-12-04";
