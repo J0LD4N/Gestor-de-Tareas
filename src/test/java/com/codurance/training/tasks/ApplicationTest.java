@@ -109,6 +109,7 @@ public final class ApplicationTest {
                 "  add task <project name> [--id <task ID>] <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
+                "  delete <task ID>",
                 "  today",
                 "  deadline <task ID> <date: yyyy-MM-dd>",
                 "") + PROMPT));
@@ -225,6 +226,40 @@ public final class ApplicationTest {
                         + PROMPT + lines("Invalid task ID \"do_nuts\": use only letters and digits.")
                         + PROMPT + lines("Invalid task ID \"no way\": use only letters and digits.")
                         + PROMPT));
+    }
+
+    @Test
+    public void deleteRemovesTheTaskPermanently() {
+        String output = session(
+                "add project secrets",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "delete 1",
+                "show",
+                "check 1");
+        assertThat(output, is(
+                prompts(4)
+                        + PROMPT + lines("secrets", "    [ ] 2: Destroy all humans.", "")
+                        + PROMPT + lines("Could not find a task with an ID of 1.")
+                        + PROMPT));
+    }
+
+    @Test
+    public void deleteUnknownTaskReportsError() {
+        assertThat(session("delete 7"),
+                is(PROMPT + lines("Could not find a task with an ID of 7.") + PROMPT));
+    }
+
+    @Test
+    public void deletedCustomIdCanBeReused() {
+        String output = session(
+                "add project secrets",
+                "add task secrets --id donuts First",
+                "delete donuts",
+                "add task secrets --id donuts Second",
+                "show");
+        assertThat(output, is(
+                prompts(5) + lines("secrets", "    [ ] donuts: Second", "") + PROMPT));
     }
 
     private static final String TODAY = "2026-12-04";
