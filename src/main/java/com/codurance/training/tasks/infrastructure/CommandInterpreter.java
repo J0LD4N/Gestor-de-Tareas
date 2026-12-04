@@ -1,6 +1,8 @@
 package com.codurance.training.tasks.infrastructure;
 
 import com.codurance.training.tasks.domain.ByProject;
+import com.codurance.training.tasks.domain.Day;
+import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.DomainError;
 import com.codurance.training.tasks.domain.ProjectName;
@@ -38,6 +40,9 @@ public final class CommandInterpreter {
                 case "uncheck":
                     board.uncheck(new TaskId(arguments));
                     break;
+                case "deadline":
+                    deadline(arguments, command);
+                    break;
                 case "help":
                     help();
                     break;
@@ -64,6 +69,15 @@ public final class CommandInterpreter {
         }
     }
 
+    private void deadline(String arguments, String command) {
+        String[] idDate = arguments.split(" ");
+        if (idDate.length != 2) {
+            error(command);
+            return;
+        }
+        board.assignDeadline(new TaskId(idDate[0]), new Deadline(new Day(idDate[1])));
+    }
+
     private void help() {
         out.println("Commands:");
         out.println("  show");
@@ -71,6 +85,7 @@ public final class CommandInterpreter {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <date: yyyy-MM-dd>");
         out.println();
     }
 

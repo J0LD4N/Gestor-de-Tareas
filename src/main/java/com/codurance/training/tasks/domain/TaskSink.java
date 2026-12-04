@@ -5,5 +5,5 @@ package com.codurance.training.tasks.domain;
  * La infraestructura decide como serializar cada objeto de valor.
  */
 public interface TaskSink {
-    void task(TaskId id, Description description, Status status);
+    void task(TaskId id, Description description, Status status, Deadline deadline);
 }

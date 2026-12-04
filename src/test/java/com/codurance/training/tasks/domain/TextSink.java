@@ -17,7 +17,8 @@ final class TextSink implements TaskSink, GroupSink {
     }
 
     @Override
-    public void task(TaskId id, Description description, Status status) {
-        text.append(status == Status.DONE ? "[x] " : "[ ] ").append(id).append(": ").append(description).append('\n');
+    public void task(TaskId id, Description description, Status status, Deadline deadline) {
+        text.append(status == Status.DONE ? "[x] " : "[ ] ").append(id).append(": ").append(description)
+                .append(deadline.toString().isEmpty() ? "" : " (deadline: " + deadline + ")").append('\n');
     }
 }

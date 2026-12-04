@@ -26,6 +26,10 @@ public final class TaskBoard {
         tasks.find(id).uncheck();
     }
 
+    public void assignDeadline(TaskId id, Deadline deadline) {
+        tasks.find(id).assignDeadline(deadline);
+    }
+
     public TaskGroups view(TaskView view) {
         return view.arrange(this);
     }

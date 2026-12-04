@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.infrastructure;
 
+import com.codurance.training.tasks.domain.Deadline;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.GroupSink;
 import com.codurance.training.tasks.domain.GroupTitle;
@@ -25,7 +26,8 @@ final class ConsolePresenter implements TaskSink, GroupSink {
     }
 
     @Override
-    public void task(TaskId id, Description description, Status status) {
-        out.printf("    [%c] %s: %s%n", status == Status.DONE ? 'x' : ' ', id, description);
+    public void task(TaskId id, Description description, Status status, Deadline deadline) {
+        String deadlineText = deadline.toString().isEmpty() ? "" : " (deadline: " + deadline + ")";
+        out.printf("    [%c] %s: %s%s%n", status == Status.DONE ? 'x' : ' ', id, description, deadlineText);
     }
 }

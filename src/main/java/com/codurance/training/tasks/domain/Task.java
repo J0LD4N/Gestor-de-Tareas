@@ -5,6 +5,7 @@ public final class Task {
     private final ProjectName project;
     private final Description description;
     private Status status = Status.PENDING;
+    private Deadline deadline = Deadline.none();
 
     Task(TaskId id, ProjectName project, Description description) {
         this.id = id;
@@ -20,8 +21,12 @@ public final class Task {
         status = Status.PENDING;
     }
 
+    public void assignDeadline(Deadline newDeadline) {
+        deadline = newDeadline;
+    }
+
     public void writeTo(TaskSink sink) {
-        sink.task(id, description, status);
+        sink.task(id, description, status, deadline);
     }
 
     boolean hasId(TaskId other) {
