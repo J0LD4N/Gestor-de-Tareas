@@ -22,6 +22,10 @@ public final class Tasks {
         return result;
     }
 
+    void remove(Task task) {
+        items.remove(task);
+    }
+
     boolean contains(TaskId id) {
         for (Task task : items) {
             if (task.hasId(id)) {

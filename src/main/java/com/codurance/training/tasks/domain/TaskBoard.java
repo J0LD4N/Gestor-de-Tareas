@@ -37,6 +37,10 @@ public final class TaskBoard {
         tasks.find(id).assignDeadline(deadline);
     }
 
+    public void delete(TaskId id) {
+        tasks.remove(tasks.find(id));
+    }
+
     public TaskGroups view(TaskView view) {
         return view.arrange(this);
     }

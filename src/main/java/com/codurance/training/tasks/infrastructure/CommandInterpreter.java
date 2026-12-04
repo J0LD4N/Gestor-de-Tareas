@@ -40,6 +40,9 @@ public final class CommandInterpreter {
                 case "today":
                     board.view(new DueToday(calendar)).writeTo(presenter);
                     break;
+                case "delete":
+                    board.delete(new TaskId(arguments));
+                    break;
                 case "add":
                     add(arguments, command);
                     break;
@@ -103,6 +106,7 @@ public final class CommandInterpreter {
         out.println("  add task <project name> [--id <task ID>] <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  delete <task ID>");
         out.println("  today");
         out.println("  deadline <task ID> <date: yyyy-MM-dd>");
         out.println();
