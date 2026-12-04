@@ -22,6 +22,15 @@ public final class Tasks {
         return result;
     }
 
+    boolean contains(TaskId id) {
+        for (Task task : items) {
+            if (task.hasId(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     boolean isNotEmpty() {
         return !items.isEmpty();
     }

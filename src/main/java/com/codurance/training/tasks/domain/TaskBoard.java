@@ -14,8 +14,12 @@ public final class TaskBoard {
     }
 
     public void addTask(ProjectName project, Description description) {
+        addTask(project, nextFreeId(), description);
+    }
+
+    public void addTask(ProjectName project, TaskId id, Description description) {
         requireProject(project);
-        tasks.add(new Task(nextId(), project, description));
+        tasks.add(new Task(id, project, description));
     }
 
     public void check(TaskId id) {
@@ -48,7 +52,12 @@ public final class TaskBoard {
         }
     }
 
-    private TaskId nextId() {
-        return new TaskId(String.valueOf(++lastId));
+    /** Los identificadores automaticos son secuenciales y saltan los que el usuario ya haya elegido. */
+    private TaskId nextFreeId() {
+        TaskId candidate;
+        do {
+            candidate = new TaskId(String.valueOf(++lastId));
+        } while (tasks.contains(candidate));
+        return candidate;
     }
 }
