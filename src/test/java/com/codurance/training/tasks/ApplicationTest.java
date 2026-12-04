@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
+import com.codurance.training.tasks.domain.Day;
 import org.junit.Test;
 
 import static java.lang.System.lineSeparator;
@@ -108,6 +109,7 @@ public final class ApplicationTest {
                 "  add task <project name> <task description>",
                 "  check <task ID>",
                 "  uncheck <task ID>",
+                "  today",
                 "  deadline <task ID> <date: yyyy-MM-dd>",
                 "") + PROMPT));
     }
@@ -168,6 +170,49 @@ public final class ApplicationTest {
                 is(PROMPT + lines("I don't know what the command \"deadline\" is.") + PROMPT));
     }
 
+    private static final String TODAY = "2026-12-04";
+
+    @Test
+    public void todayListsPendingTasksDueToday() {
+        String output = session(
+                "add project secrets",
+                "add project training",
+                "add project empty",
+                "add task secrets Eat more donuts.",
+                "add task secrets Destroy all humans.",
+                "add task secrets Buy milk",
+                "add task training Refactor",
+                "deadline 1 2026-12-04",
+                "deadline 2 2026-12-05",
+                "deadline 3 2026-12-04",
+                "deadline 4 2026-12-04",
+                "check 3",
+                "today");
+        assertThat(output, is(
+                prompts(13)
+                        + lines(
+                        "secrets",
+                        "    [ ] 1: Eat more donuts. (deadline: 2026-12-04)",
+                        "",
+                        "training",
+                        "    [ ] 4: Refactor (deadline: 2026-12-04)",
+                        "")
+                        + PROMPT));
+    }
+
+    @Test
+    public void todayPrintsNothingWhenNothingIsDue() {
+        assertThat(session("today"), is(PROMPT + PROMPT));
+    }
+
+    private static String prompts(int count) {
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            result.append(PROMPT);
+        }
+        return result.toString();
+    }
+
     private static String session(String... commands) {
         StringBuilder input = new StringBuilder();
         for (String command : commands) {
@@ -177,7 +222,7 @@ public final class ApplicationTest {
 
         StringWriter output = new StringWriter();
         PrintWriter out = new PrintWriter(output);
-        new TaskList(new BufferedReader(new StringReader(input.toString())), out).run();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), out, () -> new Day(TODAY)).run();
         out.flush();
         return output.toString();
     }
