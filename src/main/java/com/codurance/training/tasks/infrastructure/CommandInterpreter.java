@@ -1,0 +1,81 @@
+package com.codurance.training.tasks.infrastructure;
+
+import com.codurance.training.tasks.domain.ByProject;
+import com.codurance.training.tasks.domain.Description;
+import com.codurance.training.tasks.domain.DomainError;
+import com.codurance.training.tasks.domain.ProjectName;
+import com.codurance.training.tasks.domain.TaskBoard;
+import com.codurance.training.tasks.domain.TaskId;
+import java.io.PrintWriter;
+
+/** Traduce lineas de texto a operaciones del dominio y presenta el resultado. */
+public final class CommandInterpreter {
+    private final TaskBoard board;
+    private final PrintWriter out;
+    private final ConsolePresenter presenter;
+
+    public CommandInterpreter(TaskBoard board, PrintWriter out) {
+        this.board = board;
+        this.out = out;
+        this.presenter = new ConsolePresenter(out);
+    }
+
+    public void execute(String commandLine) {
+        String[] commandRest = commandLine.split(" ", 2);
+        String command = commandRest[0];
+        String arguments = commandRest.length > 1 ? commandRest[1] : "";
+        try {
+            switch (command) {
+                case "show":
+                    board.view(new ByProject()).writeTo(presenter);
+                    break;
+                case "add":
+                    add(arguments, command);
+                    break;
+                case "check":
+                    board.check(new TaskId(arguments));
+                    break;
+                case "uncheck":
+                    board.uncheck(new TaskId(arguments));
+                    break;
+                case "help":
+                    help();
+                    break;
+                default:
+                    error(command);
+                    break;
+            }
+        } catch (DomainError e) {
+            out.println(e.getMessage());
+        }
+    }
+
+    private void add(String arguments, String command) {
+        String[] subcommandRest = arguments.split(" ", 2);
+        if (subcommandRest.length == 2 && subcommandRest[0].equals("project")) {
+            board.addProject(new ProjectName(subcommandRest[1]));
+        } else if (subcommandRest.length == 2 && subcommandRest[0].equals("task")) {
+            String[] projectTask = subcommandRest[1].split(" ", 2);
+            if (projectTask.length < 2) {
+                error(command);
+                return;
+            }
+            board.addTask(new ProjectName(projectTask[0]), new Description(projectTask[1]));
+        }
+    }
+
+    private void help() {
+        out.println("Commands:");
+        out.println("  show");
+        out.println("  add project <project name>");
+        out.println("  add task <project name> <task description>");
+        out.println("  check <task ID>");
+        out.println("  uncheck <task ID>");
+        out.println();
+    }
+
+    private void error(String command) {
+        out.printf("I don't know what the command \"%s\" is.", command);
+        out.println();
+    }
+}
